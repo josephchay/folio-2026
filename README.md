@@ -1,12 +1,12 @@
 # Folio 2026 - Joseph Chay
 
+Personal folio marketing onwards 2026
+
 Resourced from https://github.com/MohsenDastaran/portfolio
 
----
-
-## Demo
-
 ![portfolio](miscellaneous/ss.png)
+
+[![Live-Site](https://img.shields.io/website?url=https://josephchay.netlify.app/&style=for-the-badge)](https://josephchay.netlify.app/)
 
 ---
 
