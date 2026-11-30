@@ -15,6 +15,7 @@ Resourced from https://github.com/MohsenDastaran/portfolio
 Before executing npm, might need to run this:
 ```bash
 rm -rf package-lock.json
+rm -rf .nuxt node_modules
 ```
 
 ```bash
