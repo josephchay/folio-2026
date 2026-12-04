@@ -28,9 +28,12 @@ uniform float mood[MAX_LINES];
 // First color - outline ink
 // Second color - primary
 // Third color - secondary
+// Fourth and fifth color - fade in between: third -> fourth -> fifth -> second
 uniform vec3 color1;
 uniform vec3 color2;
 uniform vec3 color3;
+uniform vec3 color4;
+uniform vec3 color5;
 
 varying vec2 vUv;
 
@@ -55,6 +58,16 @@ mat2 getRotationMatrix(float angle) {
     cos(angle), -sin(angle),
     sin(angle), cos(angle)
   );
+}
+
+// the colours of a stripe: t = 0.0 is the secondary colour, t = 1.0 the primary
+vec3 ramp(float t) {
+  float x = clamp(t, 0.0, 1.0) * 3.0;
+
+  vec3 color = mix(color3, color4, clamp(x, 0.0, 1.0));
+  color = mix(color, color5, clamp(x - 1.0, 0.0, 1.0));
+
+  return mix(color, color2, clamp(x - 2.0, 0.0, 1.0));
 }
 
 void main() {
@@ -144,8 +157,8 @@ void main() {
   float state = clamp(filled + torch, 0.0, 1.0);
 
   // COLOR
-  vec3 ribbon = mix(color3, color2, firstPattern);
-  ribbon = mix(ribbon, mix(color3, color2, lineMood), 0.18);
+  vec3 ribbon = ramp(firstPattern);
+  ribbon = mix(ribbon, ramp(lineMood), 0.18);
   // soft dark cuts, never holes, thin letters have to stay readable
   ribbon *= mix(1.0, 0.8, secondPattern);
 

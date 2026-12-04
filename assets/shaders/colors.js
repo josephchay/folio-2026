@@ -52,3 +52,18 @@ export const BlueYellowWhite = {
     light: [235, 235, 235],
   },
 };
+
+// The heading of the contribution section (lib/contribution-heading.js).
+// ink - the hairline outline of the words that were not read yet, it follows
+//       the text colour of the page (--ff-color)
+// primary, secondary - the colours of the stripes the words fill with. They
+//       only matter while no colour cycle is running, the cycle
+//       (assets/shaders/palettes.js) brings its own.
+export const ContributionHeading = {
+  ink: {
+    dark: [247, 247, 247],
+    light: [3, 3, 3],
+  },
+  primary: WhitePinkGreen.color2,
+  secondary: WhitePinkGreen.color3,
+};

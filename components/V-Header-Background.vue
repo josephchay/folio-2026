@@ -7,6 +7,7 @@ import vertexShader from '~/assets/shaders/vertex.glsl';
 
 import { WhitePinkGreen as pallet } from '~/assets/shaders/colors';
 import { MAX_DPR } from '~/lib/constants';
+import { cycleSeconds, shaderCycle } from '~/lib/shader-cycle';
 
 const { $smoothScroll } = useNuxtApp();
 const { gsap } = useGsap();
@@ -23,6 +24,30 @@ let renderer = null;
 let gl = null;
 let object = null;
 let aspect = 16 / 9;
+
+// 0 is the light theme, 1 the dark one, tweened when the theme changes
+const theme = { dark: isDarkMode.value ? 1 : 0 };
+
+// the stripe colours of this moment, they change on their own
+// (assets/shaders/palettes.js), reduced motion keeps the first palette
+function currentColors() {
+  return shaderCycle.sample(
+    prefersReducedMotion.value ? 0 : cycleSeconds(),
+    theme.dark,
+  );
+}
+
+function applyColors() {
+  const colors = currentColors();
+
+  ['color2', 'color3', 'color4', 'color5'].forEach((name) => {
+    const value = object.program.uniforms[name].value;
+
+    value[0] = colors[name][0];
+    value[1] = colors[name][1];
+    value[2] = colors[name][2];
+  });
+}
 
 function resize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -43,6 +68,8 @@ function render() {
 
   const nextTime = prefersReducedMotion.value ? 0 : 0.0085;
   object.program.uniforms.time.value += nextTime;
+
+  applyColors();
 
   renderer.render({ scene, camera });
 }
@@ -68,6 +95,8 @@ function createBackground() {
   gl = renderer.gl;
 
   gl.clearColor(...clearColor, 1);
+
+  const startColors = currentColors();
 
   camera = new Camera(gl, { fov: 70, aspect, near: 0.5, far: 1.5 });
   camera.position.set(0, 0, 1);
@@ -100,16 +129,12 @@ function createBackground() {
           ? new Color(pallet.color1.dark)
           : new Color(pallet.color1.light),
       },
-      color2: {
-        value: isDarkMode.value
-          ? new Color(pallet.color2.dark)
-          : new Color(pallet.color2.light),
-      },
-      color3: {
-        value: isDarkMode.value
-          ? new Color(pallet.color3.dark)
-          : new Color(pallet.color3.light),
-      },
+      // the four colours that fade into each other along a stripe:
+      // color3 -> color4 -> color5 -> color2
+      color2: { value: new Color(startColors.color2) },
+      color3: { value: new Color(startColors.color3) },
+      color4: { value: new Color(startColors.color4) },
+      color5: { value: new Color(startColors.color5) },
     },
   });
 
@@ -146,15 +171,19 @@ function createBackground() {
 }
 
 watch(isDarkMode, (value) => {
-  if (!object) return;
+  if (!object) {
+    theme.dark = value ? 1 : 0;
+
+    return;
+  }
 
   const switchTo = value ? 'dark' : 'light';
 
   const tl = gsap.timeline();
 
   tl.to(object.program.uniforms.color1.value, pallet.color1[switchTo], 0);
-  tl.to(object.program.uniforms.color2.value, pallet.color2[switchTo], 0);
-  tl.to(object.program.uniforms.color3.value, pallet.color3[switchTo], 0);
+  // the stripe colours follow in render()
+  tl.to(theme, { dark: value ? 1 : 0 }, 0);
 });
 
 onMounted(() => {

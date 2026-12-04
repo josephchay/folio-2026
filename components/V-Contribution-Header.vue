@@ -5,6 +5,7 @@ import fragmentShader from '~/assets/shaders/fragment-heading.glsl';
 import { ContributionHeading as palette } from '~/assets/shaders/colors';
 import { MAX_DPR } from '~/lib/constants';
 import { createContributionHeading } from '~/lib/contribution-heading';
+import { cycleSeconds, shaderCycle } from '~/lib/shader-cycle';
 
 const props = defineProps({
   // one line per paragraph, up to 4
@@ -45,6 +46,9 @@ onMounted(async () => {
       vertex: vertexShader,
       fragment: fragmentShader,
       palette,
+      // the stripe colours change on their own, the same way as in the hero
+      cycle: shaderCycle,
+      clock: cycleSeconds,
       gsap,
       getScrollY: () => $smoothScroll.scrollY(),
       // the Light cut is only loaded for the canvas, css keeps its two weights

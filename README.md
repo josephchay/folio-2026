@@ -18,6 +18,7 @@ rm -rf package-lock.json
 rm -rf .nuxt node_modules
 ```
 
+Then:
 ```bash
 npm i
 npm run dev
